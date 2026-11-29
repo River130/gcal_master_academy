@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Googleカレンダー マスター・アカデミー｜日程調整＆時間管理を極める実践アプリ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-btn.active {
+      background-color: #1a73e8;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(26, 115, 232, 0.25);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2 transition-all">
+    <span id="toast-icon">✅</span>
+    <span id="toast-msg">コピーしました</span>
+  </div>
+
+  <!-- ヘッダー -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex flex-col items-center justify-center shadow-md shrink-0">
+          <span class="text-[9px] font-bold uppercase tracking-wider leading-none opacity-90">CAL</span>
+          <span class="text-lg font-extrabold leading-tight">31</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">Googleカレンダー マスター</h1>
+            <span class="hidden sm:inline-block text-[11px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full border border-blue-200">実践DX版</span>
+          </div>
+          <p class="text-xs text-slate-500">日程調整ゼロ化・タイムブロッキング・連携自動化</p>
+        </div>
+      </div>
+
+      <!-- 習得進捗バッジ -->
+      <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl shrink-0">
+        <div class="text-right">
+          <div class="text-[10px] font-bold text-slate-400">実践レベル</div>
+          <div class="text-xs sm:text-sm font-extrabold text-blue-600"><span id="progress-percent">0</span>% 完了</div>
+        </div>
+        <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs" id="progress-count">0/8</div>
+      </div>
+    </div>
+
+    <!-- ナビゲーションタブ（横スクロール対応） -->
+    <nav class="max-w-5xl mx-auto px-4 pb-3 overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-2 min-w-max">
+        <button onclick="switchTab('tab-gmail')" id="btn-tab-gmail" class="tab-btn active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 transition flex items-center gap-1.5">
+          <span>📧</span> 1. Gmail日程調整体験
+        </button>
+        <button onclick="switchTab('tab-booking')" id="btn-tab-booking" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 transition flex items-center gap-1.5">
+          <span>🔗</span> 2. 予約スケジュール設計
+        </button>
+        <button onclick="switchTab('tab-timeblock')" id="btn-tab-timeblock" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 transition flex items-center gap-1.5">
+          <span>🧱</span> 3. タイムブロック＆診断
+        </button>
+        <button onclick="switchTab('tab-hacks')" id="btn-tab-hacks" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 transition flex items-center gap-1.5">
+          <span>⚡</span> 4. 神ワザ＆ショートカット
+        </button>
+        <button onclick="switchTab('tab-checklist')" id="btn-tab-checklist" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 transition flex items-center gap-1.5">
+          <span>🏆</span> 5. 実践チェック＆診断
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- ==========================================
+         TAB 1: Gmail 日程調整サポート擬似体験
+    =========================================== -->
+    <section id="tab-gmail" class="tab-content animate-fade space-y-6">
+      <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-5 sm:p-6 text-white shadow-lg">
+        <div class="inline-block bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full mb-2">画面遷移ゼロの鉄則ワザ</div>
+        <h2 class="text-xl sm:text-2xl font-extrabold mb-2">Gmail画面から一歩も出ずに「空き時間候補」を挿入！</h2>
+        <p class="text-sm text-blue-100 leading-relaxed">
+          カレンダーとメールを何度も行ったり来たりして手打ちするのは卒業しましょう。Gmail作成画面の「⋮（その他）→ 日程調整サポート」を使うと、相手がGoogleアカウントを持っていなくてもワンクリックで予約確定できます。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左：操作シミュレーター -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+            <span class="text-xs font-bold flex items-center gap-2">✉️ 新規メッセージ（Gmail 擬似体験）</span>
+            <span class="text-[11px] text-slate-300">候補をクリックして選択・解除</span>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">宛先（お名前）</label>
+                <input type="text" id="sim-client" value="田中 太郎 様" oninput="renderEmailPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:border-blue-500">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">打ち合わせ時間枠</label>
+                <select id="sim-duration" onchange="renderEmailPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white focus:outline-none focus:border-blue-500">
+                  <option value="30分">30分（オンライン・電話）</option>
+                  <option value="45分">45分（商談・ヒアリング）</option>
+                  <option value="60分" selected>60分（じっくり打ち合わせ）</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- カレンダー空き枠ピッカー擬似UI -->
+            <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4">
+              <div class="flex items-center justify-between mb-3">
+                <div class="text-xs font-extrabold text-blue-900 flex items-center gap-1.5">
+                  <span>📅</span> カレンダー空き状況から候補を選択（最大20件）
+                </div>
+                <span class="text-xs font-bold bg-blue-600 text-white px-2.5 py-0.5 rounded-full">選択中: <span id="slot-count">3</span>枠</span>
+              </div>
+
+              <div id="slot-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <!-- JSで動的生成 -->
+              </div>
+              <p class="text-[11px] text-slate-500 mt-2.5">
+                ※ すでに別の予定が入っている時間帯（グレー表示）は自動でブロックされるため、ダブルブッキングが起きません。
+              </p>
+            </div>
+
+            <!-- 手順解説ボックス -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs text-slate-700 space-y-1.5">
+              <div class="font-extrabold text-slate-900">💡 実際のGmailでの操作手順（3ステップ）</div>
+              <p>1. Gmailで「作成」を押し、下部のツールバーにある <strong>「⋮（その他のオプション）」</strong> をクリック</p>
+              <p>2. <strong>「日程調整サポート」→「空いている時間を提示」</strong> を選択</p>
+              <p>3. 右側にカレンダーが開くので、希望枠をクリックして「次へ」→「メールに挿入」で完了！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：送信されるメールプレビュー -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="bg-slate-100 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-700">📩 相手側に届く予約カード画面</span>
+              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">Googleアカウント不要</span>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-3">
+              <div class="text-xs text-slate-500 border-b border-slate-100 pb-2">
+                件名：<strong class="text-slate-800">お打ち合わせ日程のご調整につきまして</strong>
+              </div>
+              <div id="email-body-preview" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></div>
+
+              <!-- 挿入された予約カード風UI -->
+              <div class="border-2 border-blue-500 rounded-2xl p-4 bg-white shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-blue-700">📅 ご希望の日時を選択してください</span>
+                  <span id="preview-dur-badge" class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">60分</span>
+                </div>
+                <div id="preview-slot-buttons" class="space-y-1.5">
+                  <!-- JSで選択枠を描画 -->
+                </div>
+                <div id="booking-confirm-banner" class="hidden bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-xl p-3 text-xs font-bold">
+                  <!-- クリック時の予約確定演出 -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 border-t border-slate-100 bg-slate-50 rounded-b-2xl flex flex-col sm:flex-row gap-2">
+            <button onclick="copyEmailDraft()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-1.5">
+              <span>📋</span> 日程調整メール文面をコピー
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 2: 予約スケジュールページ設計
+    =========================================== -->
+    <section id="tab-booking" class="tab-content hidden animate-fade space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">外部ツール課金ゼロ</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1.5">「予約スケジュール」でURLを送るだけの自動受付へ</h2>
+          </div>
+          <a href="https://calendar.google.com" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+            <span>↗️</span> Googleカレンダーを開く
+          </a>
+        </div>
+        <p class="text-sm text-slate-600 leading-relaxed mb-5">
+          毎週決まった曜日・時間帯に相談や商談を受け付ける場合は、Googleカレンダーの<strong>「予約スケジュール」</strong>機能を使うと、専用URLを発行できます。相手が枠を選ぶと、双方のカレンダー登録とGoogle MeetのURL発行まで全自動で行われます。
+        </p>
+
+        <!-- 3ステップ比較＆設定ジェネレーター -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-4">
+            <h3 class="text-sm font-extrabold text-slate-900">🛠️ あなた専用の予約ページ設定ルール作成</h3>
+            
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">予約枠のタイトル</label>
+              <input type="text" id="bk-title" value="オンライン個別相談・お打ち合わせ" oninput="updateBookingRule()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">1枠の長さ</label>
+                <select id="bk-len" onchange="updateBookingRule()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-bold">
+                  <option value="30分">30分</option>
+                  <option value="45分">45分</option>
+                  <option value="60分" selected>60分</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">予定間の休憩バッファ</label>
+                <select id="bk-buffer" onchange="updateBookingRule()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-bold">
+                  <option value="0分（連続可）">0分（連続可）</option>
+                  <option value="15分空ける" selected>15分空ける（推奨）</option>
+                  <option value="30分空ける">30分空ける</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">受付可能な曜日・時間帯</label>
+              <input type="text" id="bk-hours" value="月〜金 10:00〜17:00（土日祝は除外）" oninput="updateBookingRule()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">会議場所・方法</label>
+              <select id="bk-place" onchange="updateBookingRule()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-bold">
+                <option value="Google Meet ビデオ会議（自動生成）" selected>Google Meet ビデオ会議（自動生成）</option>
+                <option value="電話（予約フォームで番号取得）">電話（予約フォームで番号取得）</option>
+                <option value="対面（指定場所）">対面（指定場所）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-indigo-50/60 rounded-2xl p-4 sm:p-5 border border-indigo-200 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="text-xs font-extrabold text-indigo-900">📋 そのまま使える「予約ページ案内文」＆設定メモ</div>
+              <div id="bk-output" class="bg-white rounded-xl p-4 border border-indigo-100 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line font-medium"></div>
+            </div>
+
+            <div class="space-y-2">
+              <button onclick="copyBookingText()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+                <span>📋</span> 案内テンプレートをコピー
+              </button>
+              <div class="text-[11px] text-slate-600 bg-white/80 p-3 rounded-xl border border-indigo-100">
+                <strong>設定場所：</strong>Googleカレンダー左上の「＋作成」→「予約スケジュール」から上記条件を入力して「共有」→リンクをコピーします。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 3: タイムブロッキング＆色分け黄金ルール
+    =========================================== -->
+    <section id="tab-timeblock" class="tab-content hidden animate-fade space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <h2 class="text-xl font-extrabold text-slate-900 mb-1">「予定」ではなく「自分の時間」を先にブロックする</h2>
+        <p class="text-sm text-slate-600 mb-5">
+          カレンダーを「人との約束」だけで埋めると、自分の作業や休息の時間がなくなります。タスクや集中作業もブロックとして確保し、<strong>色分け（カラーコーディング）</strong>で一日の時間配分を可視化しましょう。
+        </p>
+
+        <!-- 色分けルール標準表 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+          <div class="p-4 rounded-2xl border-l-4 border-blue-600 bg-blue-50/60">
+            <div class="text-xs font-extrabold text-blue-800 mb-1">🔵 ブルー（トマト/コバルト）</div>
+            <div class="text-sm font-bold text-slate-900">対外ミーティング・商談</div>
+            <p class="text-xs text-slate-600 mt-1">顧客・取引先との約束。動かせない固定ブロック。</p>
+          </div>
+          <div class="p-4 rounded-2xl border-l-4 border-emerald-600 bg-emerald-50/60">
+            <div class="text-xs font-extrabold text-emerald-800 mb-1">🟢 グリーン（セージ/バジル）</div>
+            <div class="text-sm font-bold text-slate-900">集中作業・制作・開発</div>
+            <p class="text-xs text-slate-600 mt-1">資料作成・動画編集・アプリ開発など成果を生む時間。</p>
+          </div>
+          <div class="p-4 rounded-2xl border-l-4 border-amber-500 bg-amber-50/60">
+            <div class="text-xs font-extrabold text-amber-800 mb-1">🟡 イエロー（バナナ/タンジェリン）</div>
+            <div class="text-sm font-bold text-slate-900">事務処理・経理・移動</div>
+            <p class="text-xs text-slate-600 mt-1">メール返信、請求書、移動バッファ、雑務まとめ時間。</p>
+          </div>
+          <div class="p-4 rounded-2xl border-l-4 border-purple-600 bg-purple-50/60">
+            <div class="text-xs font-extrabold text-purple-800 mb-1">🟣 パープル（グレープ/ラベンダー）</div>
+            <div class="text-sm font-bold text-slate-900">学習・休息・家族時間</div>
+            <p class="text-xs text-slate-600 mt-1">インプット、運動、睡眠・プライベート死守枠。</p>
+          </div>
+        </div>
+
+        <!-- インタラクティブ1日時間配分シミュレーター -->
+        <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200">
+          <h3 class="text-sm font-extrabold text-slate-900 mb-3">📊 あなたの理想の1日バランス診断（スライダー調整）</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-blue-700">🔵 会議・対外対応</span>
+                <span><span id="val-meet">2.0</span> 時間</span>
+              </div>
+              <input type="range" id="range-meet" min="0" max="8" step="0.5" value="2" oninput="calcTimeBalance()" class="w-full accent-blue-600">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-emerald-700">🟢 集中作業・制作（攻めの時間）</span>
+                <span><span id="val-deep">3.5</span> 時間</span>
+              </div>
+              <input type="range" id="range-deep" min="0" max="8" step="0.5" value="3.5" oninput="calcTimeBalance()" class="w-full accent-emerald-600">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-amber-700">🟡 事務・移動・連絡</span>
+                <span><span id="val-admin">1.5</span> 時間</span>
+              </div>
+              <input type="range" id="range-admin" min="0" max="6" step="0.5" value="1.5" oninput="calcTimeBalance()" class="w-full accent-amber-500">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-purple-700">🟣 学習・自己投資・余白</span>
+                <span><span id="val-life">1.0</span> 時間</span>
+              </div>
+              <input type="range" id="range-life" min="0" max="6" step="0.5" value="1" oninput="calcTimeBalance()" class="w-full accent-purple-600">
+            </div>
+          </div>
+
+          <!-- 積み上げバー -->
+          <div class="w-full h-6 rounded-xl overflow-hidden flex bg-slate-200 mb-3" id="balance-bar"></div>
+          <div id="balance-advice" class="bg-white rounded-xl p-3.5 border border-slate-200 text-xs sm:text-sm text-slate-700 font-medium"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 4: 神ワザ＆キーボードショートカット
+    =========================================== -->
+    <section id="tab-hacks" class="tab-content hidden animate-fade space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">プロが毎日使うGoogleカレンダー神ワザ集</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">タップすると詳細やURLをコピーできます</p>
+          </div>
+          <input type="text" id="hack-search" onkeyup="filterHacks()" placeholder="🔍 キーワード検索（例：ショートカット、Meet、ToDo）" class="w-full sm:w-72 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-blue-500">
+        </div>
+
+        <div id="hacks-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- JSで描画 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 5: 実践チェックリスト＆習得認定
+    =========================================== -->
+    <section id="tab-checklist" class="tab-content hidden animate-fade space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xl font-extrabold text-slate-900">🏆 Googleカレンダー使いこなし実践チェック</h2>
+          <button onclick="resetChecklist()" class="text-xs font-bold text-slate-400 hover:text-slate-600 underline">リセット</button>
+        </div>
+        <p class="text-sm text-slate-600 mb-5">
+          実際に自分のGoogleカレンダー・Gmailで設定できた項目にチェックを入れていきましょう（端末に自動保存されます）。
+        </p>
+
+        <div id="checklist-container" class="space-y-3">
+          <!-- JSで描画 -->
+        </div>
+
+        <div id="master-badge" class="hidden mt-6 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-2xl p-5 text-center shadow-lg">
+          <div class="text-3xl mb-1">🎉👑🎉</div>
+          <div class="text-lg font-extrabold">Googleカレンダー・マスター認定！</div>
+          <p class="text-xs sm:text-sm text-amber-50 mt-1">
+            日程調整の手間と時間管理の迷いが完全に消えました。この仕組みをチームや周囲にもぜひ共有しましょう！
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-400">
+    Google Calendar Master Academy｜ブラウザ完結型・学習＆実践ツール
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. 状態管理・初期化
+    // ==========================================
+    const STORAGE_KEY = 'gcal_master_academy_v1';
+
+    const sampleSlots = [
+      { id: 's1', label: '明日 10:00〜11:00', busy: false, selected: true },
+      { id: 's2', label: '明日 13:00〜14:00', busy: true,  selected: false },
+      { id: 's3', label: '明日 15:00〜16:00', busy: false, selected: true },
+      { id: 's4', label: '明後日 11:00〜12:00', busy: false, selected: true },
+      { id: 's5', label: '明後日 14:00〜15:00', busy: true,  selected: false },
+      { id: 's6', label: '明後日 16:30〜17:30', busy: false, selected: false },
+    ];
+
+    const hacksData = [
+      {
+        badge: '爆速起動URL',
+        title: 'ブラウザで「cal.new」と打つだけで新規予定作成',
+        desc: 'ブックマークやカレンダー画面を開く必要すらありません。アドレスバーに cal.new と入力してEnterを押すだけで、新しい予定作成画面が即座に開きます。',
+        copyText: 'https://cal.new',
+        copyLabel: 'cal.new のURLをコピー'
+      },
+      {
+        badge: '1画面完結術',
+        title: 'ドキュメント・スライドの画面内にGoogle Meetを呼び出す',
+        desc: '会議中にタブを行き来する必要はありません。Googleドキュメントやスライド右上の「Meetアイコン → 通話をここに表示」を押すと、資料の横に相手の顔と画面共有が収まります。',
+        copyText: 'ドキュメント／スライド右上「Meetアイコン」→「通話をここに表示」',
+        copyLabel: '手順メモをコピー'
+      },
+      {
+        badge: 'タブ固定術',
+        title: 'Chromeの左端に「Gmail」と「カレンダー」をピン留め固定',
+        desc: 'ブラウザのタブを右クリックして「固定」を選ぶと、アイコンだけの極小サイズで左端に常駐します。誤って閉じるのを防ぎ、Ctrl+1 / Ctrl+2 で0.1秒切り替えが可能です。',
+        copyText: 'タブを右クリック →「固定」で左端に常駐化',
+        copyLabel: '手順メモをコピー'
+      },
+      {
+        badge: 'ショートカット',
+        title: '1キーで表示切替＆今日へ一瞬で戻る',
+        desc: 'Googleカレンダー画面上で英語入力（半角）のままキーを押すだけ！「D」で日表示、「W」で週表示、「M」で月表示、「T」で今日（Today）に一発で戻ります。',
+        copyText: 'D:日 / W:週 / M:月 / T:今日に戻る / C:新規作成',
+        copyLabel: 'ショートカット一覧をコピー'
+      },
+      {
+        badge: '通知最適化',
+        title: '標準通知を「10分前」から「3分前＋前日確認」へ',
+        desc: '10分前の通知は「まだ時間がある」と作業を続けて忘れがちです。設定（歯車マーク）からデフォルト通知を「3分前（または5分前）」に変えると直前行動が劇的に改善します。',
+        copyText: '設定 → マイカレンダーの設定 → 予定の通知を「3分前」に変更',
+        copyLabel: '設定メモをコピー'
+      },
+      {
+        badge: 'タスク統合',
+        title: 'Google ToDoリストをカレンダー右端のサイドパネルに表示',
+        desc: '画面右端の「✓（ToDoリスト）」アイコンを開くと、期限付きタスクがカレンダー上に表示されます。タスクをカレンダーの時間枠へドラッグ＆ドロップすれば作業時間も確保できます。',
+        copyText: '右端サイドパネルの「✓（ToDo）」からカレンダーへドラッグ＆ドロップ',
+        copyLabel: '手順メモをコピー'
+      },
+      {
+        badge: '世界時計・勤務時間',
+        title: '「勤務時間と場所」を設定して営業時間外の予約を自動ブロック',
+        desc: '設定 →「全般」→「勤務時間と場所」で自分の稼働時間帯を登録しておくと、対象時間外に会議を入れようとした相手へ警告が表示され、プライベート時間を守れます。',
+        copyText: '設定 → 全般 → 勤務時間と場所 で稼働時間を設定',
+        copyLabel: '設定メモをコピー'
+      },
+      {
+        badge: '共有・権限管理',
+        title: '家族やチームには「予定の表示（詳細あり）」でカレンダー共有',
+        desc: '「予定あり/なしのみ」ではなく専用サブカレンダーを作って共有すると、LINEで「今日何時に帰る？」「来週の予定は？」と聞き合うコミュニケーションコストがゼロになります。',
+        copyText: 'マイカレンダー横の「⋮」→「設定と共有」→「特定のユーザーと共有」',
+        copyLabel: '設定メモをコピー'
+      }
+    ];
+
+    const checklistItems = [
+      { id: 'c1', title: 'Chromeブラウザで「Gmail」と「Googleカレンダー」のタブを固定（ピン留め）した', desc: '常にワンクリックで開けるホームポジションを作る' },
+      { id: 'c2', title: 'Gmailの「⋮ → 日程調整サポート」を使って空き時間候補の挿入を試した', desc: 'カレンダーとメールの往復手打ちを卒業する' },
+      { id: 'c3', title: 'Googleカレンダーの「予約スケジュール」を1つ作成してURLを発行した', desc: '定例相談や商談をURL送付だけで完結させる' },
+      { id: 'c4', title: '予定の色分けルール（会議・集中作業・事務・休息）を決めた', desc: 'パッと見ただけで1日の時間バランスが分かる状態にする' },
+      { id: 'c5', title: '自分の「集中作業ブロック」を来週のカレンダーに先に確保した', desc: '他人の予定で埋まる前に自分の重要タスクを守る' },
+      { id: 'c6', title: '設定から「勤務時間」と「デフォルト通知時間（3〜5分前）」を最適化した', desc: '直前忘れと時間外ミーティングを防止する' },
+      { id: 'c7', title: 'キーボードショートカット（T：今日、W：週、M：月、C：作成）を使った', desc: 'マウス移動を減らして操作スピードを上げる' },
+      { id: 'c8', title: 'Googleドキュメント／スライド上の「Meetをここに表示」を試した', desc: '画面切り替えなしで資料を見ながら会議・議事録作成を行う' }
+    ];
+
+    let checkedIds = [];
+
+    // ==========================================
+    // 2. タブ切り替え・トースト通知
+    // ==========================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(tabId).classList.remove('hidden');
+      document.getElementById('btn-' + tabId).classList.add('active');
+    }
+
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text, successMsg = 'クリップボードにコピーしました') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('コピーに失敗しました', '⚠️');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // ==========================================
+    // 3. TAB 1: Gmail 日程調整シミュレーター
+    // ==========================================
+    function renderSlots() {
+      const grid = document.getElementById('slot-grid');
+      grid.innerHTML = '';
+      sampleSlots.forEach(slot => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        if (slot.busy) {
+          btn.className = 'p-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs font-bold text-left flex items-center justify-between cursor-not-allowed';
+          btn.innerHTML = `<span>🚫 ${slot.label}</span><span class="text-[10px] bg-slate-200 px-1.5 py-0.5 rounded">予定あり</span>`;
+        } else if (slot.selected) {
+          btn.className = 'p-2.5 rounded-xl border-2 border-blue-600 bg-blue-600 text-white text-xs font-bold text-left flex items-center justify-between shadow-sm transition';
+          btn.innerHTML = `<span>✅ ${slot.label}</span><span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded">候補ON</span>`;
+          btn.onclick = () => toggleSlot(slot.id);
+        } else {
+          btn.className = 'p-2.5 rounded-xl border border-blue-200 bg-white hover:bg-blue-50 text-slate-700 text-xs font-bold text-left flex items-center justify-between transition';
+          btn.innerHTML = `<span>⬜ ${slot.label}</span><span class="text-[10px] text-blue-600">空き</span>`;
+          btn.onclick = () => toggleSlot(slot.id);
+        }
+        grid.appendChild(btn);
+      });
+      renderEmailPreview();
+    }
+
+    function toggleSlot(id) {
+      const target = sampleSlots.find(s => s.id === id);
+      if (target && !target.busy) {
+        target.selected = !target.selected;
+        document.getElementById('booking-confirm-banner').classList.add('hidden');
+        renderSlots();
+      }
+    }
+
+    function renderEmailPreview() {
+      const client = document.getElementById('sim-client').value || 'ご担当者 様';
+      const duration = document.getElementById('sim-duration').value;
+      const selected = sampleSlots.filter(s => s.selected);
+
+      document.getElementById('slot-count').textContent = selected.length;
+      document.getElementById('preview-dur-badge').textContent = duration;
+
+      document.getElementById('email-body-preview').textContent =
+`${client}
+
+いつもお世話になっております。
+下記の日程より、ご都合の良い時間帯（${duration}）をお選びいただけますでしょうか。
+枠をクリックするだけで日程が確定いたします。`;
+
+      const btnContainer = document.getElementById('preview-slot-buttons');
+      btnContainer.innerHTML = '';
+
+      if (selected.length === 0) {
+        btnContainer.innerHTML = '<div class="text-xs text-slate-400 py-2 text-center">左側から空き時間候補を1つ以上選択してください</div>';
+        return;
+      }
+
+      selected.forEach(s => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'w-full py-2 px-3 rounded-xl border border-blue-300 bg-blue-50/50 hover:bg-blue-600 hover:text-white text-blue-700 font-bold text-xs text-left flex items-center justify-between transition';
+        b.innerHTML = `<span>🕒 ${s.label}</span><span>予約する →</span>`;
+        b.onclick = () => {
+          const banner = document.getElementById('booking-confirm-banner');
+          banner.classList.remove('hidden');
+          banner.innerHTML = `🎉 「${s.label}（${duration}）」で予約確定しました！双方のGoogleカレンダーへ自動登録＆Meet URLが発行されます。`;
+          showToast('予約確定の動作をシミュレートしました！', '📅');
+        };
+        btnContainer.appendChild(b);
+      });
+    }
+
+    function copyEmailDraft() {
+      const client = document.getElementById('sim-client').value || 'ご担当者 様';
+      const duration = document.getElementById('sim-duration').value;
+      const selected = sampleSlots.filter(s => s.selected).map(s => `・${s.label}`).join('\n');
+      const text = `${client}\n\nいつもお世話になっております。\nお打ち合わせ（${duration}）につきまして、下記候補日よりご都合の良い日時をお知らせください。\n\n${selected || '・（候補日時を選択してください）'}\n\nよろしくお願いいたします。`;
+      copyTextToClipboard(text, '日程調整メール文面をコピーしました');
+    }
+
+    // ==========================================
+    // 4. TAB 2: 予約スケジュール案内生成
+    // ==========================================
+    function updateBookingRule() {
+      const title = document.getElementById('bk-title').value;
+      const len = document.getElementById('bk-len').value;
+      const buffer = document.getElementById('bk-buffer').value;
+      const hours = document.getElementById('bk-hours').value;
+      const place = document.getElementById('bk-place').value;
+
+      const output =
+`【お打ち合わせ日程のご予約について】
+下記リンクより、ご都合の良い日時（${len}）を直接お選びいただけます。
+確定後、自動的にカレンダー登録と案内メールが送信されます。
+
+▼ ご予約ページURL
+https://calendar.app.google/（ここに発行URLを貼付）
+
+■ 予約枠設定メモ（ご自身のカレンダー設定用）
+・タイトル：${title}
+・所要時間：${len}（予定間の休憩：${buffer}）
+・受付日時：${hours}
+・開催方法：${place}`;
+
+      document.getElementById('bk-output').textContent = output;
+    }
+
+    function copyBookingText() {
+      const title = document.getElementById('bk-title').value;
+      const len = document.getElementById('bk-len').value;
+      const text =
+`【${title}（${len}）のご予約】\n下記リンクより、ご都合の良い日時を直接お選びいただけます。\n確定後、自動的にカレンダー登録と会議リンクが発行されます。\n\n▼ ご予約ページURL\nhttps://calendar.app.google/（発行したURLを貼り付け）`;
+      copyTextToClipboard(text, '予約ページの案内文をコピーしました');
+    }
+
+    // ==========================================
+    // 5. TAB 3: タイムブロック診断
+    // ==========================================
+    function calcTimeBalance() {
+      const meet = parseFloat(document.getElementById('range-meet').value);
+      const deep = parseFloat(document.getElementById('range-deep').value);
+      const admin = parseFloat(document.getElementById('range-admin').value);
+      const life = parseFloat(document.getElementById('range-life').value);
+
+      document.getElementById('val-meet').textContent = meet.toFixed(1);
+      document.getElementById('val-deep').textContent = deep.toFixed(1);
+      document.getElementById('val-admin').textContent = admin.toFixed(1);
+      document.getElementById('val-life').textContent = life.toFixed(1);
+
+      const total = meet + deep + admin + life || 1;
+      const bar = document.getElementById('balance-bar');
+      bar.innerHTML = `
+        <div style="width:${(meet/total)*100}%" class="bg-blue-600 h-full transition-all" title="会議"></div>
+        <div style="width:${(deep/total)*100}%" class="bg-emerald-600 h-full transition-all" title="集中作業"></div>
+        <div style="width:${(admin/total)*100}%" class="bg-amber-500 h-full transition-all" title="事務・移動"></div>
+        <div style="width:${(life/total)*100}%" class="bg-purple-600 h-full transition-all" title="学習・余白"></div>
+      `;
+
+      const advice = document.getElementById('balance-advice');
+      const sum = meet + deep + admin + life;
+      if (deep < 2.0) {
+        advice.innerHTML = `⚠️ <strong>集中作業（グリーン）が少なめです（合計 ${sum.toFixed(1)}h）：</strong> 会議や事務に追われて「自分の重要タスク」が後回しになりやすい状態です。午前中に90分のグリーン枠を先にカレンダーへロックしましょう！`;
+      } else if (sum > 10.0) {
+        advice.innerHTML = `🔥 <strong>1日の稼働詰め込み注意（合計 ${sum.toFixed(1)}h）：</strong> 予定が過密です。予定と予定の間に15分のバッファ（黄色）を入れると、突発対応でもスケジュールが崩れなくなります。`;
+      } else {
+        advice.innerHTML = `✨ <strong>理想的なタイムブロック配分です（合計 ${sum.toFixed(1)}h）：</strong> 攻めの集中作業（${deep.toFixed(1)}h）と学習・余白（${life.toFixed(1)}h）がしっかり確保されています。この色分けで1週間の雛形を作りましょう！`;
+      }
+    }
+
+    // ==========================================
+    // 6. TAB 4: 神ワザ検索・描画
+    // ==========================================
+    function renderHacks(keyword = '') {
+      const grid = document.getElementById('hacks-grid');
+      grid.innerHTML = '';
+      const kw = keyword.trim().toLowerCase();
+
+      const filtered = hacksData.filter(h =>
+        !kw ||
+        h.title.toLowerCase().includes(kw) ||
+        h.desc.toLowerCase().includes(kw) ||
+        h.badge.toLowerCase().includes(kw)
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="col-span-2 text-center py-8 text-sm text-slate-400">一致するワザが見つかりませんでした</div>';
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'border border-slate-200 rounded-2xl p-4 bg-slate-50/50 hover:bg-white hover:shadow-md transition flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div>
+            <span class="inline-block text-[11px] font-extrabold bg-blue-100 text-blue-700 px-2.5 py-0.5 rounded-full mb-2">${item.badge}</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-1.5">${item.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${item.desc}</p>
+          </div>
+          <button type="button" onclick="copyTextToClipboard('${item.copyText.replace(/'/g, "\\'")}', '${item.copyLabel}しました')" class="w-full py-2.5 px-3 rounded-xl bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-600 text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5">
+            <span>📋</span> ${item.copyLabel}
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterHacks() {
+      const kw = document.getElementById('hack-search').value;
+      renderHacks(kw);
+    }
+
+    // ==========================================
+    // 7. TAB 5: 実践チェックリスト（LocalStorage保存）
+    // ==========================================
+    function loadProgress() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) checkedIds = JSON.parse(saved);
+      } catch (e) {
+        checkedIds = [];
+      }
+      renderChecklist();
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedIds));
+      } catch (e) {}
+    }
+
+    function toggleCheck(id) {
+      if (checkedIds.includes(id)) {
+        checkedIds = checkedIds.filter(item => item !== id);
+      } else {
+        checkedIds.push(id);
+        showToast('実践チェックを記録しました！');
+      }
+      saveProgress();
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      checkedIds = [];
+      saveProgress();
+      renderChecklist();
+      showToast('チェック状態をリセットしました', '🔄');
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      container.innerHTML = '';
+
+      checklistItems.forEach(item => {
+        const isChecked = checkedIds.includes(item.id);
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.onclick = () => toggleCheck(item.id);
+        row.className = `w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${
+          isChecked
+            ? 'border-emerald-500 bg-emerald-50/60'
+            : 'border-slate-200 bg-white hover:border-blue-300'
+        }`;
+        row.innerHTML = `
+          <div class="w-6 h-6 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0 mt-0.5 ${
+            isChecked ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400 border border-slate-300'
+          }">
+            ${isChecked ? '✓' : ''}
+          </div>
+          <div>
+            <div class="text-sm font-extrabold ${isChecked ? 'text-emerald-950 line-through opacity-80' : 'text-slate-900'}">${item.title}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${item.desc}</div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      const total = checklistItems.length;
+      const done = checkedIds.length;
+      const pct = Math.round((done / total) * 100);
+
+      document.getElementById('progress-percent').textContent = pct;
+      document.getElementById('progress-count').textContent = `${done}/${total}`;
+
+      const badge = document.getElementById('master-badge');
+      if (done === total) {
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // 初期描画
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSlots();
+      updateBookingRule();
+      calcTimeBalance();
+      renderHacks();
+      loadProgress();
+    });
+  </script>
+</body>
+</html>
