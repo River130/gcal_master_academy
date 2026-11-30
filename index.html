@@ -191,10 +191,13 @@
             </div>
           </div>
 
-          <div class="p-4 border-t border-slate-100 bg-slate-50 rounded-b-2xl flex flex-col sm:flex-row gap-2">
-            <button onclick="copyEmailDraft()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-1.5">
-              <span>📋</span> 日程調整メール文面をコピー
+          <div class="p-4 border-t border-slate-100 bg-slate-50 rounded-b-2xl space-y-2">
+            <button onclick="copyEmailDraft()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-1.5">
+              <span>📋</span> 日程調整メール文面（枠線整形済）をコピー
             </button>
+            <a href="https://mail.google.com/mail/?view=cm&fs=1" target="_blank" rel="noopener" class="w-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-1.5">
+              <span>↗️</span> 本物のGmailを開いて「日程調整サポート」を使う
+            </a>
           </div>
         </div>
       </div>
@@ -609,9 +612,22 @@
     function copyEmailDraft() {
       const client = document.getElementById('sim-client').value || 'ご担当者 様';
       const duration = document.getElementById('sim-duration').value;
-      const selected = sampleSlots.filter(s => s.selected).map(s => `・${s.label}`).join('\n');
-      const text = `${client}\n\nいつもお世話になっております。\nお打ち合わせ（${duration}）につきまして、下記候補日よりご都合の良い日時をお知らせください。\n\n${selected || '・（候補日時を選択してください）'}\n\nよろしくお願いいたします。`;
-      copyTextToClipboard(text, '日程調整メール文面をコピーしました');
+      const selected = sampleSlots.filter(s => s.selected).map(s => `  □ ${s.label}`).join('\n');
+      const text =
+`${client}
+
+いつもお世話になっております。
+お打ち合わせの日程につきまして、下記候補日よりご都合の良い日時をお知らせください。
+
+━━━━━━━━━━━━━━━━━━━━━━
+■ お打ち合わせ候補日時（所要時間：${duration}）
+${selected || '  □ （候補日時を選択してください）'}
+■ 開催方法：オンライン（Google Meet）
+━━━━━━━━━━━━━━━━━━━━━━
+
+上記以外の日程をご希望の場合も、遠慮なくお申し付けくださいませ。
+よろしくお願いいたします。`;
+      copyTextToClipboard(text, '整形済み日程調整メール文面をコピーしました');
     }
 
     // ==========================================
