@@ -106,7 +106,7 @@
         <div class="inline-block bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full mb-2">画面遷移ゼロの鉄則ワザ</div>
         <h2 class="text-xl sm:text-2xl font-extrabold mb-2">Gmail画面から一歩も出ずに「空き時間候補」を挿入！</h2>
         <p class="text-sm text-blue-100 leading-relaxed">
-          カレンダーとメールを何度も行ったり来たりして手打ちするのは卒業しましょう。Gmail作成画面の「⋮（その他）→ 日程調整サポート」を使うと、相手がGoogleアカウントを持っていなくてもワンクリックで予約確定できます。
+          カレンダーとメールを何度も行ったり来たりして手打ちするのは卒業しましょう。Gmail作成画面の「📅（日程調整サポート）」を使うと、相手がGoogleアカウントを持っていなくてもワンクリックで予約確定できます。
         </p>
       </div>
 
@@ -151,12 +151,17 @@
               </p>
             </div>
 
-            <!-- 手順解説ボックス -->
-            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs text-slate-700 space-y-1.5">
-              <div class="font-extrabold text-slate-900">💡 実際のGmailでの操作手順（3ステップ）</div>
-              <p>1. Gmailで「作成」を押し、下部のツールバーにある <strong>「⋮（その他のオプション）」</strong> をクリック</p>
-              <p>2. <strong>「日程調整サポート」→「空いている時間を提示」</strong> を選択</p>
-              <p>3. 右側にカレンダーが開くので、希望枠をクリックして「次へ」→「メールに挿入」で完了！</p>
+            <!-- 手順解説ボックス＋アカウント種別補足 -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs text-slate-700 space-y-2">
+              <div class="font-extrabold text-slate-900">💡 実際のGmailでの操作手順（PCブラウザ版・3ステップ）</div>
+              <p>1. Gmailで「作成」を押し、下部ツールバーの <strong>「📅（カレンダー時計アイコン）」または「⋮ → 日程調整サポート」</strong> をクリック</p>
+              <p>2. <strong>「空いている時間を提示」</strong> を選択し、右側のカレンダーで希望枠をクリック</p>
+              <p>3. 「次へ」→「メールに挿入」で、相手が1クリックで予約できる青枠カードが挿入されます！</p>
+              <div class="mt-2 pt-2 border-t border-slate-200 bg-amber-50/90 text-amber-950 p-2.5 rounded-lg leading-relaxed">
+                <strong>📌 Googleアカウント種別のご注意：</strong><br>
+                ・<strong>有料版（Google Workspace Standard以上 等）：</strong> Gmail作成画面に上記アイコンが表示されます。<br>
+                ・<strong>無料版（個人用 @gmail.com）：</strong> Gmail内の挿入ボタンは非表示のため、隣のタブ <button type="button" onclick="switchTab('tab-booking')" class="underline font-extrabold text-blue-700 hover:text-blue-900">「2. 予約スケジュール設計」</button> の手順でGoogleカレンダー側から無料予約URLを発行して貼り付けてください！
+              </div>
             </div>
           </div>
         </div>
@@ -166,7 +171,7 @@
           <div>
             <div class="bg-slate-100 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
               <span class="text-xs font-extrabold text-slate-700">📩 相手側に届く予約カード画面</span>
-              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">Googleアカウント不要</span>
+              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">相手は登録不要</span>
             </div>
 
             <div class="p-4 sm:p-5 space-y-3">
@@ -210,7 +215,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">外部ツール課金ゼロ</span>
+            <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">無料版 @gmail.com でも1枠まで無料！</span>
             <h2 class="text-xl font-extrabold text-slate-900 mt-1.5">「予約スケジュール」でURLを送るだけの自動受付へ</h2>
           </div>
           <a href="https://calendar.google.com" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shrink-0">
@@ -218,7 +223,7 @@
           </a>
         </div>
         <p class="text-sm text-slate-600 leading-relaxed mb-5">
-          毎週決まった曜日・時間帯に相談や商談を受け付ける場合は、Googleカレンダーの<strong>「予約スケジュール」</strong>機能を使うと、専用URLを発行できます。相手が枠を選ぶと、双方のカレンダー登録とGoogle MeetのURL発行まで全自動で行われます。
+          Googleカレンダーの<strong>「予約スケジュール」</strong>機能を使うと、専用予約URL（<code>https://calendar.app.google/〇〇</code>）を発行できます。<strong>一度発行したURLは何度でも繰り返し使い回すことができ</strong>、誰かが予約した時間帯だけが自動で非表示になるためダブルブッキングが起きません。
         </p>
 
         <!-- 3ステップ比較＆設定ジェネレーター -->
@@ -275,8 +280,9 @@
               <button onclick="copyBookingText()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
                 <span>📋</span> 案内テンプレートをコピー
               </button>
-              <div class="text-[11px] text-slate-600 bg-white/80 p-3 rounded-xl border border-indigo-100">
-                <strong>設定場所：</strong>Googleカレンダー左上の「＋作成」→「予約スケジュール」から上記条件を入力して「共有」→リンクをコピーします。
+              <div class="text-[11px] text-slate-600 bg-white/90 p-3 rounded-xl border border-indigo-100 leading-relaxed">
+                <strong>設定手順：</strong>Googleカレンダー左上の「＋作成」→「予約スケジュール」から上記条件を入力して「保存」→「共有」→リンクをコピーします。<br>
+                <span class="text-indigo-700 font-bold">※無料版 @gmail.com は1種類まで無料、有料版（Google Workspace）は複数種類の予約URLを作成可能です。</span>
               </div>
             </div>
           </div>
@@ -409,7 +415,7 @@
 
   <!-- フッター -->
   <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-400">
-    Google Calendar Master Academy｜ブラウザ完結型・学習＆実践ツール
+    Google Calendar Master Academy｜ブラウザ完結型・学習＆実践ツール（個人制作の非公式サポートツールです）
   </footer>
 
   <script>
@@ -488,8 +494,8 @@
 
     const checklistItems = [
       { id: 'c1', title: 'Chromeブラウザで「Gmail」と「Googleカレンダー」のタブを固定（ピン留め）した', desc: '常にワンクリックで開けるホームポジションを作る' },
-      { id: 'c2', title: 'Gmailの「⋮ → 日程調整サポート」を使って空き時間候補の挿入を試した', desc: 'カレンダーとメールの往復手打ちを卒業する' },
-      { id: 'c3', title: 'Googleカレンダーの「予約スケジュール」を1つ作成してURLを発行した', desc: '定例相談や商談をURL送付だけで完結させる' },
+      { id: 'c2', title: 'Gmailの「📅（日程調整サポート）」を使って空き時間候補の挿入を試した（有料版）', desc: '※無料版 @gmail.com の方は下の「予約スケジュール」URL発行で代替OK' },
+      { id: 'c3', title: 'Googleカレンダーの「予約スケジュール」を1つ作成してURLを発行した', desc: '無料版でも1種類まで無料発行可能。URLは何度でも使い回せます' },
       { id: 'c4', title: '予定の色分けルール（会議・集中作業・事務・休息）を決めた', desc: 'パッと見ただけで1日の時間バランスが分かる状態にする' },
       { id: 'c5', title: '自分の「集中作業ブロック」を来週のカレンダーに先に確保した', desc: '他人の予定で埋まる前に自分の重要タスクを守る' },
       { id: 'c6', title: '設定から「勤務時間」と「デフォルト通知時間（3〜5分前）」を最適化した', desc: '直前忘れと時間外ミーティングを防止する' },
@@ -645,7 +651,7 @@ ${selected || '  □ （候補日時を選択してください）'}
 下記リンクより、ご都合の良い日時（${len}）を直接お選びいただけます。
 確定後、自動的にカレンダー登録と案内メールが送信されます。
 
-▼ ご予約ページURL
+▼ ご予約ページURL（一度発行すれば何度でも使い回せます）
 https://calendar.app.google/（ここに発行URLを貼付）
 
 ■ 予約枠設定メモ（ご自身のカレンダー設定用）
